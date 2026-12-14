@@ -11,9 +11,9 @@ Build a small home SOC lab, simulate basic attacks, and investigate the alerts i
 - **Ubuntu Server 26.04 LTS** (victim machine) with the Wazuh agent enrolled and OpenSSH running
 - Network: private Host-only network (192.168.56.0/24) for the lab, plus a NAT adapter on each VM for internet access and updates
 
-![VirtualBox VMs](screenshots/01-virtualbox-vms.png)
-![Wazuh VM network](screenshots/02-wazuh-console-ip.png)
-![Kali network test](screenshots/03-kali-network-test.png)
+![VirtualBox VMs](01-virtualbox-vms.png)
+![Wazuh VM network](02-wazuh-console-ip.png)
+![Kali network test](03-kali-network-test.png)
 
 ## Phase 1: Lab setup and first detections (complete)
 1. Imported the Wazuh OVA and set the VM to use 4 CPUs and 6 GB of RAM.
@@ -21,7 +21,7 @@ Build a small home SOC lab, simulate basic attacks, and investigate the alerts i
 3. Enrolled Kali as agent `kali-lab` and confirmed it showed as **active** in the dashboard.
 4. Triggered failed and successful `sudo` logins on Kali and looked at the alerts in Threat Hunting.
 
-![Agent active](screenshots/04-agent-active.png)
+![Agent active](04-agent-active.png)
 
 ### Findings
 Wazuh detected the failed logins within about a minute and mapped them to MITRE ATT&CK.
@@ -35,15 +35,15 @@ Wazuh detected the failed logins within about a minute and mapped them to MITRE 
 - Rule 5557 maps to MITRE ATT&CK **T1110.001 (Password Guessing)**, tactic Credential Access.
 - In a 24-hour window the dashboard showed 59 alerts, 9 authentication failures and 14 authentication successes, with no alerts at level 12 or above.
 
-![Failed login events](screenshots/05-failed.png)
-![Alert details for rule 5557](screenshots/07-rule-details.png)
-![Dashboard overview](screenshots/06-dashboard-overview.png)
+![Failed login events](05-failed.png)
+![Alert details for rule 5557](07-rule-details.png)
+![Dashboard overview](06-dashboard-overview.png)
 
 ## Phase 2: Ubuntu victim machine (complete)
 - Installed Ubuntu Server 26.04 LTS as a second VM, on the same Host-only network, with OpenSSH enabled.
 - Enrolled it as Wazuh agent `ubuntu-target` and confirmed both agents showed as **active**.
 
-![Both agents active](screenshots/08-two-agents-active.png)
+![Both agents active](08-two-agents-active.png)
 
 ## Phase 3: Simulated attacks and alert investigation (complete)
 
@@ -56,8 +56,8 @@ nmap -sV 192.168.56.103
 
 Only port 22 (SSH) was open. The scan itself did not trigger a network-based alert in Wazuh, because this setup monitors host activity (logs, file changes) rather than inspecting network traffic directly. Wazuh's own periodic rootcheck (rule 510) was running in the background at the same time.
 
-![Nmap scan](screenshots/09-nmap-scan.png)
-![Events around the scan](screenshots/10-nmap-events.png)
+![Nmap scan](09-nmap-scan.png)
+![Events around the scan](10-nmap-events.png)
 
 ### SSH brute-force
 Attempted several failed SSH logins against Ubuntu from Kali, followed by one successful login.
@@ -70,8 +70,8 @@ Attempted several failed SSH logins against Ubuntu from Kali, followed by one su
 
 Rule 2502 maps to MITRE ATT&CK **T1110 (Brute Force)**, tactic Credential Access, and is a clear escalation from individual failed logins to a flagged brute-force pattern.
 
-![SSH brute-force events](screenshots/11-bruteforce-events.png)
-![Brute-force alert detail (rule 2502)](screenshots/12-ssh-bruteforce-alert.png)
+![SSH brute-force events](11-bruteforce-events.png)
+![Brute-force alert detail (rule 2502)](12-ssh-bruteforce-alert.png)
 
 ### File integrity monitoring (FIM)
 Added `syscheck` monitoring for `/home/labuser`, then created and modified a test file.
@@ -81,7 +81,7 @@ Added `syscheck` monitoring for `/home/labuser`, then created and modified a tes
 | File added to the system | 554 | 5 |
 | Integrity checksum changed | 550 | 7 |
 
-![File integrity alerts](screenshots/13-file-inegrity-alert.png)
+![File integrity alerts](13-file-inegrity-alert.png)
 
 ## What I learned
 - How to read a Wazuh alert end to end: raw log, rule ID, level, and MITRE mapping.
